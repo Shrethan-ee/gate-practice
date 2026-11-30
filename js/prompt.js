@@ -1,5 +1,6 @@
 // Turn a question into a message that can be pasted into ChatGPT, Claude or any other assistant.
 import { grade } from "./grade.js";
+import { paperLabel } from "./paper.js";
 
 // The papers use their own LaTeX shorthands; spell them out so any assistant reads them.
 const MACROS = {
@@ -24,18 +25,21 @@ function expandMacro(text, name, open, close) {
   return out;
 }
 
+const unescape = (s) => s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&amp;/g, "&");
+
 export function plainText(html) {
-  let s = String(html || "");
+  const code = []; // program code is set aside so that its indentation survives
+  let s = String(html || "").replace(/<pre[^>]*>([\s\S]*?)<\/pre>/g, (_, body) => `\n\u0000${code.push(body) - 1}\u0000\n`);
   for (const [name, [open, close]] of Object.entries(MACROS)) s = expandMacro(s, name, open, close);
-  return s
+  return unescape(s
     .replace(/<\/t[dh]>\s*<t[dh][^>]*>/g, " | ")
     .replace(/<\/tr>/g, "\n")
     .replace(/<br\s*\/?>/g, "\n")
-    .replace(/<[^>]+>/g, "")
-    .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&amp;/g, "&")
+    .replace(/<[^>]+>/g, ""))
     .replace(/[ \t]+/g, " ")
     .replace(/ ?\n ?/g, "\n")
     .replace(/\n{3,}/g, "\n\n")
+    .replace(/\u0000(\d+)\u0000/g, (_, i) => unescape(code[Number(i)]))
     .trim();
 }
 
@@ -49,7 +53,7 @@ const KIND = {
 export function promptFor(q) {
   const marks = `${q.marks} ${q.marks === 1 ? "mark" : "marks"}`;
   const optionImages = (q.option_figures || []).some(Boolean);
-  const lines = [`Solve this GATE ${q.branch} ${q.year} question (Q.${q.number}, ${marks}) step by step, then state the final answer clearly.`, KIND[q.type] || ""];
+  const lines = [`Solve this GATE ${q.branch} ${paperLabel(q)} question (Q.${q.number}, ${marks}) step by step, then state the final answer clearly.`, KIND[q.type] || ""];
   if (q.figures.length) lines.push("The question has a figure. I will attach it as an image; ask me for it if you do not see it.");
   if (optionImages) lines.push("The options are drawn in the image I will attach (labelled A to D).");
   const source = q.answer?.source;

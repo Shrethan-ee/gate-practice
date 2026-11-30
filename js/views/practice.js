@@ -3,6 +3,7 @@ import { h, loadBranch, plural, stripHtml, typeset } from "../ui.js";
 import { grade } from "../grade.js";
 import { coverage } from "../progress.js";
 import { askPanel, needsHelp } from "../askai.js";
+import { paperLabel } from "../paper.js";
 import { answerInput, expectedLetters, questionBlock, solutionBlock, sourceLabel } from "../render.js";
 
 const filters = { year: "all", status: "all" };
@@ -45,7 +46,7 @@ export async function topicPage({ store, branch }, topicId) {
         first ? h("a", { class: "btn primary", href: `#/practice/${branch}/${topicId}/${first.id}` }, "Start practising") : null),
       h("ul", { class: "qlist", style: "margin-top:.8rem" }, shown.map((q) => h("li", {}, h("a", { href: `#/practice/${branch}/${topicId}/${q.id}` },
         h("span", { class: `dot ${status(store, q) === "new" ? "" : status(store, q)}`, title: status(store, q) }),
-        h("span", { class: "tag" }, `${q.year} Q.${q.number}`),
+        h("span", { class: "tag" }, `${q.session === "S" ? "Sample" : q.year} Q.${q.number}`),
         h("span", { class: "snippet" }, stripHtml(q.stem).slice(0, 120) || "(figure question)"),
         h("span", { class: "tag" }, `${q.marks}m ${q.type}`))))));
     if (!shown.length) body.append(h("p", { class: "note" }, "No questions match these filters."));
@@ -56,7 +57,7 @@ export async function topicPage({ store, branch }, topicId) {
     h("p", { class: "crumbs" }, h("a", { href: `#/practice/${branch}` }, `${branch} topics`), " / ", topic.name),
     h("h1", {}, topic.name), h("p", { class: "lede" }, topic.subtopics.join(" · ")),
     h("div", { class: "filters" },
-      sel("Year", "year", [["all", "All years"], ...years.map((y) => [String(y), String(y)])]),
+      sel("Year", "year", [["all", "All years"], ...years.map((y) => [String(y), paperLabel(all.find((q) => q.year === y))])]),
       sel("Status", "status", [["all", "All"], ["new", "Not tried"], ["wrong", "Tried, not solved"], ["done", "Solved"]])),
     body);
   draw();
@@ -87,7 +88,7 @@ export async function questionPage({ store, branch }, topicId, qid) {
     if (g.correct === null) {
       input.lock([]);
       feedback.replaceChildren(h("div", { class: "feedback info" }, h("h3", {}, "No answer key for this question yet"),
-        h("p", {}, "This paper's official key is not in the site yet, so it can't be checked here."), q.solution || q.solution_images.length ? solutionBlock(q) : null));
+        h("p", {}, q.session === "S" ? "This sample paper has no official key, so this one can't be checked here." : "This paper's official key is not in the site yet, so it can't be checked here."), q.solution || q.solution_images.length ? solutionBlock(q) : null));
       actions.replaceChildren(nextLink);
       return;
     }

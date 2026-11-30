@@ -1,17 +1,18 @@
 // Rendering of one question (text, figures, tables, year line) and of its answer input.
 import { h, typeset } from "./ui.js";
+import { paperLabel } from "./paper.js";
 
 export const LETTERS = ["A", "B", "C", "D"];
 
 export function yearLine(q) {
-  const set = q.session !== "1" ? ` · set ${q.session}` : "";
+  const set = q.session !== "1" && q.session !== "S" ? ` · set ${q.session}` : "";
   const marks = `${q.marks} ${q.marks === 1 ? "mark" : "marks"}`;
-  return `GATE ${q.branch} ${q.year}${set} · Q.${q.number} · ${marks} · ${q.type}`;
+  return `GATE ${q.branch} ${paperLabel(q)}${set} · Q.${q.number} · ${marks} · ${q.type}`;
 }
 
 export function sourceLabel(q) {
   const a = q.answer;
-  if (!a) return { text: "No answer key for this paper yet", cls: "unverified" };
+  if (!a) return { text: "No answer key for this question", cls: "unverified" };
   if (a.source === "official") return { text: "Official GATE answer key", cls: "" };
   if (a.source === "solved-book") return { text: `Answer printed in the ${a.book} solved paper, not an official key`, cls: "" };
   return { text: "Worked out by Claude, not checked against an official key", cls: "unverified" };
