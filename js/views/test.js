@@ -2,6 +2,7 @@
 import { h, loadBranch, plural, typeset } from "../ui.js";
 import { buildTest, scoreTest } from "../testgen.js";
 import { askPanel, needsHelp } from "../askai.js";
+import { paperLabel } from "../paper.js";
 import { answerInput, questionBlock, solutionBlock, sourceLabel } from "../render.js";
 
 const KEY = "gate2027.test";
@@ -130,7 +131,7 @@ export async function resultPage({ store }) {
     const blank = responses[q.id] === undefined || responses[q.id] === "" || (Array.isArray(responses[q.id]) && !responses[q.id].length);
     const verdict = blank ? "Not answered" : g.correct ? "Correct" : "Wrong";
     const src = sourceLabel(q);
-    const details = h("details", { class: "panel" }, h("summary", {}, `${i + 1}. ${verdict} · ${names[q.topic]} · ${q.year}`),
+    const details = h("details", { class: "panel" }, h("summary", {}, `${i + 1}. ${verdict} · ${names[q.topic]} · ${paperLabel(q)}`),
       h("div", { class: "stack" }, questionBlock(q),
         h("p", {}, "Your answer: ", h("b", {}, blank ? "none" : [].concat(responses[q.id]).join(", ")), " · Correct answer: ", h("b", {}, g.expected)),
         h("p", { class: `source ${src.cls}` }, src.text),

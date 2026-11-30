@@ -3,7 +3,7 @@ import { h, loadBranch, plural, stripHtml, typeset } from "../ui.js";
 import { grade } from "../grade.js";
 import { coverage } from "../progress.js";
 import { askPanel, needsHelp } from "../askai.js";
-import { paperLabel } from "../paper.js";
+import { paperKey, paperLabel } from "../paper.js";
 import { answerInput, expectedLetters, questionBlock, solutionBlock, sourceLabel } from "../render.js";
 
 const filters = { year: "all", status: "all" };
@@ -12,7 +12,7 @@ const status = (store, q) => {
   const a = store.getAttempts()[q.id];
   return !a ? "new" : a.right > 0 ? "done" : "wrong";
 };
-const passes = (store, q) => (filters.year === "all" || String(q.year) === filters.year) && (filters.status === "all" || status(store, q) === filters.status);
+const passes = (store, q) => (filters.year === "all" || paperKey(q) === filters.year) && (filters.status === "all" || status(store, q) === filters.status);
 
 export async function topicsPage({ store, branch }) {
   const data = await loadBranch(branch);
@@ -35,7 +35,7 @@ export async function topicPage({ store, branch }, topicId) {
   const topic = data.topics.find((t) => t.id === topicId);
   if (!topic) return h("p", { class: "note" }, "That topic does not exist. ", h("a", { href: `#/practice/${branch}` }, "Back to all topics"));
   const all = data.questions.filter((q) => q.topic === topicId).sort(order);
-  const years = [...new Set(all.map((q) => q.year))];
+  const papers = new Map(all.map((q) => [paperKey(q), paperLabel(q)]));
   const body = h("div");
 
   const draw = () => {
@@ -57,7 +57,7 @@ export async function topicPage({ store, branch }, topicId) {
     h("p", { class: "crumbs" }, h("a", { href: `#/practice/${branch}` }, `${branch} topics`), " / ", topic.name),
     h("h1", {}, topic.name), h("p", { class: "lede" }, topic.subtopics.join(" · ")),
     h("div", { class: "filters" },
-      sel("Year", "year", [["all", "All years"], ...years.map((y) => [String(y), paperLabel(all.find((q) => q.year === y))])]),
+      sel("Year", "year", [["all", "All years"], ...papers]),
       sel("Status", "status", [["all", "All"], ["new", "Not tried"], ["wrong", "Tried, not solved"], ["done", "Solved"]])),
     body);
   draw();

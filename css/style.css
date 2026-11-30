@@ -127,8 +127,10 @@ select, input[type="number"], input[type="text"] { font: 1rem var(--sans); paddi
 .figs { display: flex; flex-wrap: wrap; gap: 1rem; margin: 1rem 0; }
 .figs img, .optfig img { max-width: 100%; height: auto; background: #fff; border: 1px solid var(--line); padding: .3rem; }
 .yearline { margin: 1rem 0; padding-top: .6rem; border-top: 1px dashed var(--ink-soft); font: 700 .95rem var(--mono); color: var(--accent); }
-.opts { list-style: none; padding: 0; margin: 1rem 0; display: grid; gap: .55rem; }
-.opt { display: grid; grid-template-columns: 2rem 1fr; gap: .8rem; align-items: start; width: 100%; text-align: left; padding: .7rem .9rem; border: 2px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink); font: 1.05rem/1.5 var(--serif); cursor: pointer; }
+.opts { list-style: none; padding: 0; margin: 1rem 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: .55rem; }
+/* long math scrolls inside its option; the padding keeps tall formulas from being cut off top and bottom */
+.opt > span:last-child { overflow-x: auto; overflow-y: hidden; padding: 6px 0 10px; margin: -6px 0 -10px; }
+.opt { display: grid; grid-template-columns: 2rem minmax(0, 1fr);gap: .8rem; align-items: start; width: 100%; text-align: left; padding: .7rem .9rem; border: 2px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink); font: 1.05rem/1.5 var(--serif); cursor: pointer; }
 .opt:hover { border-color: var(--accent); }
 .opt .letter { font: 800 .95rem var(--sans); width: 1.7rem; height: 1.7rem; border: 2px solid var(--ink); border-radius: 50%; display: grid; place-items: center; }
 .opt[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--panel)); }

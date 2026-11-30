@@ -5,3 +5,6 @@ export const NAMES = { EE: "Electrical Engineering", EC: "Electronics and Commun
 
 // Session "S" is a sample paper released before the exam existed.
 export const paperLabel = (q) => (q.session === "S" ? `${q.year} sample paper` : `${q.year}`);
+
+// What the year filter groups by: the exam's year, with a sample paper of that year kept apart.
+export const paperKey = (q) => (q.session === "S" ? `${q.year}S` : `${q.year}`);

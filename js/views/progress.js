@@ -1,6 +1,7 @@
 // Progress: how much of each branch's syllabus has been solved, drawn as a map with one cell per question.
 import { h, loadBranch, plural } from "../ui.js";
 import { coverage } from "../progress.js";
+import { paperLabel } from "../paper.js";
 
 const cellClass = (store, q) => {
   const a = store.getAttempts()[q.id];
@@ -25,7 +26,7 @@ export async function progressPage({ store, branch }) {
     return h("section", { class: "panel" },
       h("div", { class: "row", style: "justify-content:space-between" }, h("h3", {}, t.name),
         h("span", { class: "tag" }, `${c.done}/${c.total} solved${c.accuracy === null ? "" : ` · ${c.accuracy}% of tries right`}`)),
-      h("div", { class: "map big" }, qs.map((q) => h("a", { class: cellClass(store, q), href: `#/practice/${branch}/${t.id}/${q.id}`, title: `${q.year} Q.${q.number}`, "aria-label": `${q.year} question ${q.number}` }))));
+      h("div", { class: "map big" }, qs.map((q) => h("a", { class: cellClass(store, q), href: `#/practice/${branch}/${t.id}/${q.id}`, title: `${paperLabel(q)} Q.${q.number}`, "aria-label": `${paperLabel(q)} question ${q.number}` }))));
   }).filter(Boolean);
 
   const weak = Object.entries(cov.byTopic).filter(([, t]) => t.accuracy !== null).sort((a, b) => a[1].accuracy - b[1].accuracy).slice(0, 3);
